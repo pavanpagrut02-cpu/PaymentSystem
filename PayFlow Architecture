@@ -1,0 +1,56 @@
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                           PAYFLOW COMMUNICATION ARCHITECTURE                    │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+  EXTERNAL CLIENT
+       │
+       │  HTTP request
+       ▼
+┌──────────────────────────────────────────────────────┐
+│                    API GATEWAY  :8080                │
+│                                                      │
+│  1. JwtAuthenticationFilter validates JWT            │
+│  2. Injects X-User-Email + X-User-Role headers       │
+│  3. Routes to service via Eureka (lb://<name>)       │
+│  4. CorsWebFilter handles CORS                       │
+└──────────┬───────────────────────────────────────────┘
+           │
+           │  Spring Cloud Gateway load-balanced routing
+           │  (resolves service IP from Eureka registry)
+           │
+     ┌─────┴──────────────────────────────────────────────────────┐
+     │                                                            │
+     ▼  /api/auth/**                                              ▼  /api/payment/**
+     ▼  /api/users/**                                             ▼  /api/qr/**
+┌────────────────────┐                                  ┌──────────────────────────┐
+│   USER SERVICE     │                                  │    PAYMENT SERVICE       │
+│      :8081         │◄─────── Feign HTTP Call ─────────│       :8082              │
+│                    │   GET  /api/users/{id}            │                          │
+│  • AuthController  │   GET  /api/internal/wallet/{id} │  • PaymentController     │
+│  • UserController  │   POST /api/internal/wallet/debit│  • QRController          │
+│  • WalletController│   POST /api/internal/wallet/credit│                          │
+│                    │                                  │  Feign Clients:          │
+│  PostgreSQL DB:    │                                  │  • UserServiceClient     │
+│  payflow_users     │                                  │  • TransactionService-   │
+└────────────────────┘                                  │    Client                │
+                                                        │  • NotificationService-  │
+     ▼  /api/transactions/**                            │    Client                │
+┌────────────────────┐◄─────── Feign HTTP Call ─────────│                          │
+│ TRANSACTION SERVICE│   POST /api/transactions          │  PostgreSQL DB:          │
+│      :8083         │                                  │  payflow_payments        │
+│                    │                                  └──────────────────────────┘
+│  • TransactionCtrl │
+│                    │                                       │
+│  PostgreSQL DB:    │                          Feign HTTP Call
+│  payflow_transactions│                                     ▼  /api/notifications/send
+└────────────────────┘                          ┌──────────────────────────┐
+                                                │  NOTIFICATION SERVICE    │
+     ▼  /api/notifications/**                   │       :8084              │
+                                                │                          │
+                                                │  • NotificationCtrl      │
+                                                │  • JavaMailSender        │
+                                                │    → SMTP (Gmail/etc.)   │
+                                                └──────────────────────────┘
+
+  ALL SERVICES ──── heartbeat every 30s ────►  EUREKA SERVER  :8761
+                   (register on startup)        (Service Registry)

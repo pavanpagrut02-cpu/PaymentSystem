@@ -1,0 +1,75 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # ---------- User Service ----------
+        - id: user-service-auth
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=0
+
+        - id: user-service-users
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - StripPrefix=0
+
+        # ---------- Payment Service ----------
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/payment/**, /api/qr/**
+          filters:
+            - StripPrefix=0
+
+        # ---------- Transaction Service ----------
+        - id: transaction-service
+          uri: lb://transaction-service
+          predicates:
+            - Path=/api/transactions/**
+          filters:
+            - StripPrefix=0
+
+        # ---------- Notification Service ----------
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - StripPrefix=0
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  # IMPORTANT: Replace with a secure Base64-encoded key (≥256 bits) before deploying to production.
+  # Generate with: openssl rand -base64 64
+  secret: cGF5Zmxvd1NlY3JldEtleUZvckp3dEF1dGhlbnRpY2F0aW9uSW5QYXlGbG93U3lzdGVtMjAyNA==
+  expiration: 86400000  # 24 hours in ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+logging:
+  level:
+    com.payflow.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO
