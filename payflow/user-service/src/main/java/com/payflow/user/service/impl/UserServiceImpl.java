@@ -71,10 +71,11 @@ public class UserServiceImpl implements UserService {
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
 
         UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmail());
-        String token = jwtUtil.generateToken(userDetails);
 
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        String token = jwtUtil.generateToken(userDetails, user.getId().toString());
 
         log.info("User logged in: {}", request.getEmail());
 

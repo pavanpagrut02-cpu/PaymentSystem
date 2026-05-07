@@ -37,6 +37,16 @@ public class JwtUtil {
         return buildToken(extraClaims, userDetails.getUsername(), expirationMs);
     }
 
+    public String generateToken(UserDetails userDetails, String userId) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("role", userDetails.getAuthorities().stream()
+                .findFirst()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .orElse("USER"));
+        extraClaims.put("userId", userId);
+        return buildToken(extraClaims, userDetails.getUsername(), expirationMs);
+    }
+
     private String buildToken(Map<String, Object> extraClaims, String subject, long expiration) {
         return Jwts.builder()
                 .claims(extraClaims)

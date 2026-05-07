@@ -44,6 +44,10 @@ public class JwtUtil {
         return (String) extractClaims(token).get("role");
     }
 
+    public String extractUserId(String token) {
+        return (String) extractClaims(token).get("userId");
+    }
+
     private boolean isTokenExpired(String token) {
         return extractClaims(token).getExpiration().before(new Date());
     }

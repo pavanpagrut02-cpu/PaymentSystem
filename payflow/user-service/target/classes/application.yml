@@ -6,8 +6,8 @@ spring:
     name: user-service
   datasource:
     url: jdbc:postgresql://localhost:5432/payflow_users
-    username: ${DB_USERNAME:payflow}
-    password: ${DB_PASSWORD:payflow123}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:admin}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

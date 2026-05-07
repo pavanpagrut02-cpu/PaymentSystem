@@ -38,6 +38,8 @@ public class SecurityConfig {
                         // Internal service-to-service endpoints (not exposed via gateway)
                         // TODO: Secure with mTLS or an internal API key in production
                         .requestMatchers("/api/internal/**").permitAll()
+                        // User lookup used by other services (payment-service Feign calls)
+                        .requestMatchers("/api/users/{userId}").permitAll()
                         // Swagger/OpenAPI
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Actuator
