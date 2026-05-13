@@ -121,11 +121,11 @@
     <!-- List -->
     <div *ngIf="!txLoading && recentTransactions.length > 0">
       <div *ngFor="let tx of recentTransactions" class="transaction-item">
-        <div class="tx-icon" [ngClass]="txClass(tx.type)">
-          <i class="bi" [ngClass]="txIcon(tx.type)"></i>
+        <div class="tx-icon" [ngClass]="tx.status === 'FAILED' ? 'failed' : txClass(effectiveType(tx))">
+          <i class="bi" [ngClass]="tx.status === 'FAILED' ? 'bi-x-lg' : txIcon(effectiveType(tx))"></i>
         </div>
         <div class="tx-details">
-          <div class="tx-title">{{ tx.description || (tx.type | titlecase) }}</div>
+          <div class="tx-title">{{ tx.description || (effectiveType(tx) === 'RECEIVE' ? 'Received' : (tx.type | titlecase)) }}</div>
           <div class="tx-sub">{{ formatDate(tx.createdAt) }}</div>
           <div class="mt-1">
             <span class="badge-status" [ngClass]="tx.status.toLowerCase()">
@@ -134,8 +134,8 @@
             </span>
           </div>
         </div>
-        <div class="tx-amount" [ngClass]="txAmountClass(tx.type)">
-          {{ txAmountPrefix(tx.type) }}{{ formatAmount(tx.amount) }}
+        <div class="tx-amount" [ngClass]="txAmountClass(effectiveType(tx), tx.status)">
+          {{ txAmountPrefix(effectiveType(tx), tx.status) }}{{ formatAmount(tx.amount) }}
         </div>
       </div>
     </div>

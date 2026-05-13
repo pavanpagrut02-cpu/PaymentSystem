@@ -87,21 +87,33 @@ export class DashboardComponent implements OnInit {
       SEND: 'bi-arrow-up-right',
       RECEIVE: 'bi-arrow-down-left',
       REFUND: 'bi-arrow-counterclockwise',
-      TOP_UP: 'bi-plus-circle'
+      TOP_UP: 'bi-plus-circle',
+      TOPUP: 'bi-plus-circle'
     };
     return icons[type] ?? 'bi-arrow-left-right';
   }
 
   txClass(type: string): string {
-    return type === 'SEND' ? 'send' : type === 'RECEIVE' ? 'receive' : 'top_up';
+    if (type === 'RECEIVE') return 'receive';
+    if (type === 'TOP_UP' || type === 'TOPUP') return 'top_up';
+    return type === 'SEND' ? 'send' : 'receive';
   }
 
-  txAmountClass(type: string): string {
+  txAmountClass(type: string, status?: string): string {
+    if (status === 'FAILED') return 'neutral';
     return type === 'SEND' ? 'debit' : 'credit';
   }
 
-  txAmountPrefix(type: string): string {
+  txAmountPrefix(type: string, status?: string): string {
+    if (status === 'FAILED') return '';
     return type === 'SEND' ? '-' : '+';
+  }
+
+  effectiveType(tx: Transaction): string {
+    if (tx.type === 'TOP_UP' || (tx.type as string) === 'TOPUP') return 'TOP_UP';
+    if (tx.senderId === this.currentUser?.id && tx.receiverId === this.currentUser?.id) return 'TOP_UP';
+    if (tx.receiverId === this.currentUser?.id && tx.type === 'SEND') return 'RECEIVE';
+    return tx.type;
   }
 
   formatAmount(amount: number): string {

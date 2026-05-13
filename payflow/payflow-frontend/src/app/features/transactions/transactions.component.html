@@ -49,8 +49,8 @@
     <!-- Transaction items -->
     <div *ngFor="let tx of filteredTransactions; let last = last">
       <div class="transaction-item" [style.paddingBottom]="last ? '0' : ''" [style.borderBottom]="last ? 'none' : ''">
-        <div class="tx-icon" [ngClass]="txClass(tx.type)">
-          <i class="bi" [ngClass]="txIcon(tx.type)"></i>
+        <div class="tx-icon" [ngClass]="tx.status === 'FAILED' ? 'failed' : txClass(effectiveType(tx))">
+          <i class="bi" [ngClass]="tx.status === 'FAILED' ? 'bi-x-lg' : txIcon(effectiveType(tx))"></i>
         </div>
         <div class="tx-details">
           <div class="tx-title">
@@ -66,13 +66,13 @@
               {{ tx.status | titlecase }}
             </span>
             <span style="font-size:11px;color:var(--text-muted);background:var(--bg);border-radius:6px;padding:2px 8px;">
-              {{ tx.type | titlecase }}
+              {{ effectiveType(tx) === 'RECEIVE' ? 'Received' : (effectiveType(tx) === 'TOP_UP' ? 'Top-up' : (effectiveType(tx) | titlecase)) }}
             </span>
           </div>
         </div>
         <div style="text-align:right;flex-shrink:0;">
-          <div class="tx-amount" [ngClass]="isDebitForUser(tx) ? 'debit' : 'credit'">
-            {{ isDebitForUser(tx) ? '−' : '+' }}{{ formatAmount(tx.amount) }}
+          <div class="tx-amount" [ngClass]="tx.status === 'FAILED' ? 'neutral' : (isDebitForUser(tx) ? 'debit' : 'credit')">
+            {{ tx.status === 'FAILED' ? '' : (isDebitForUser(tx) ? '−' : '+') }}{{ formatAmount(tx.amount) }}
           </div>
           <div style="font-size:10px;color:var(--text-muted);margin-top:3px;word-break:break-all;max-width:130px;">
             {{ tx.id | slice:0:16 }}…

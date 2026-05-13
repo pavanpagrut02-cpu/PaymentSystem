@@ -620,6 +620,11 @@ body {
       background: var(--warning-light);
       color: var(--warning);
     }
+
+    &.failed {
+      background: #dbeafe;
+      color: #dd4935;
+    }
   }
 
   .tx-details {
@@ -651,6 +656,10 @@ body {
 
     &.credit {
       color: var(--success);
+    }
+
+    &.neutral {
+      color: #ee341c;
     }
   }
 }
