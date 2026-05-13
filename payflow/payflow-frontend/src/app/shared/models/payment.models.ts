@@ -21,3 +21,19 @@ export interface WalletResponse {
   balance: number;
   currency: string;
 }
+
+export interface AddMoneyRequest {
+  amount: number;
+  description?: string;
+}
+
+export interface AddMoneyResponse {
+  transactionId: string;
+  userId: string;
+  amountAdded: number;
+  newBalance: number;
+  currency: string;
+  status: string;
+  description: string;
+  timestamp: string;
+}

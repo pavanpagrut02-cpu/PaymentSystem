@@ -1,5 +1,7 @@
 package com.payflow.payment.controller;
 
+import com.payflow.payment.dto.AddMoneyRequest;
+import com.payflow.payment.dto.AddMoneyResponse;
 import com.payflow.payment.dto.ApiResponse;
 import com.payflow.payment.dto.PaymentRequest;
 import com.payflow.payment.dto.PaymentResponse;
@@ -26,7 +28,6 @@ public class PaymentController {
     /**
      * Send money to another user.
      * The authenticated user's ID is passed via the X-User-Id header set by the gateway.
-     * For simplicity we accept it as a request header; in production derive it from the JWT.
      */
     @PostMapping("/send")
     @Operation(summary = "Send money to another user via their user ID")
@@ -35,5 +36,17 @@ public class PaymentController {
             @Valid @RequestBody PaymentRequest request) {
         PaymentResponse response = paymentService.sendPayment(senderId, request);
         return ResponseEntity.ok(ApiResponse.success("Payment processed successfully", response));
+    }
+
+    /**
+     * Add money to the authenticated user's own wallet (top-up).
+     */
+    @PostMapping("/add-money")
+    @Operation(summary = "Add money to the logged-in user's wallet")
+    public ResponseEntity<ApiResponse<AddMoneyResponse>> addMoney(
+            @RequestHeader("X-User-Id") UUID userId,
+            @Valid @RequestBody AddMoneyRequest request) {
+        AddMoneyResponse response = paymentService.addMoney(userId, request);
+        return ResponseEntity.ok(ApiResponse.success("Money added to wallet successfully", response));
     }
 }

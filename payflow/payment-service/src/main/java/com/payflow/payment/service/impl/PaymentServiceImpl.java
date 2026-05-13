@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -87,6 +88,61 @@ public class PaymentServiceImpl implements PaymentService {
                 .build();
     }
 
+    @Override
+    public AddMoneyResponse addMoney(UUID userId, AddMoneyRequest request) {
+        log.info("Adding money to wallet: userId={}, amount={}", userId, request.getAmount());
+
+        // 1. Fetch user details
+        UserDto user = getUserOrThrow(userId);
+
+        // 2. Credit the user's wallet
+        ApiResponse<WalletDto> walletResponse;
+        try {
+            walletResponse = userServiceClient.creditWallet(WalletUpdateRequest.builder()
+                    .userId(userId)
+                    .amount(request.getAmount())
+                    .build());
+        } catch (Exception ex) {
+            log.error("Failed to credit wallet for userId={}: {}", userId, ex.getMessage());
+            throw new PaymentException("Failed to add money: " + ex.getMessage());
+        }
+
+        BigDecimal newBalance = (walletResponse != null && walletResponse.getData() != null)
+                ? walletResponse.getData().getBalance()
+                : null;
+
+        // 3. Record the transaction
+        TransactionResponse txn = recordAddMoneyTransaction(userId, request);
+
+        // 4. Send notification (non-critical)
+        try {
+            notificationServiceClient.sendNotification(NotificationRequest.builder()
+                    .recipientEmail(user.getEmail())
+                    .recipientName(user.getName())
+                    .type("WALLET_TOPUP")
+                    .amount(request.getAmount())
+                    .transactionId(txn != null ? txn.getId() : null)
+                    .senderName(user.getName())
+                    .receiverName(user.getName())
+                    .build());
+        } catch (Exception ex) {
+            log.warn("Notification dispatch failed (non-fatal): {}", ex.getMessage());
+        }
+
+        log.info("Money added successfully: userId={}, amount={}", userId, request.getAmount());
+
+        return AddMoneyResponse.builder()
+                .transactionId(txn != null ? txn.getId() : null)
+                .userId(userId)
+                .amountAdded(request.getAmount())
+                .newBalance(newBalance)
+                .currency("INR")
+                .status("SUCCESS")
+                .description(request.getDescription())
+                .timestamp(LocalDateTime.now())
+                .build();
+    }
+
     // ── Private helpers ────────────────────────────────────────────────────────
 
     private UserDto getUserOrThrow(UUID userId) {
@@ -112,6 +168,24 @@ public class PaymentServiceImpl implements PaymentService {
             return (response != null && response.isSuccess()) ? response.getData() : null;
         } catch (Exception ex) {
             log.warn("Could not record transaction (non-fatal): {}", ex.getMessage());
+            return null;
+        }
+    }
+
+    private TransactionResponse recordAddMoneyTransaction(UUID userId, AddMoneyRequest request) {
+        try {
+            ApiResponse<TransactionResponse> response = transactionServiceClient.createTransaction(
+                    TransactionRequest.builder()
+                            .senderId(userId)
+                            .receiverId(userId)
+                            .amount(request.getAmount())
+                            .description(request.getDescription() != null ? request.getDescription() : "Wallet top-up")
+                            .type("TOPUP")
+                            .status("SUCCESS")
+                            .build());
+            return (response != null && response.isSuccess()) ? response.getData() : null;
+        } catch (Exception ex) {
+            log.warn("Could not record add-money transaction (non-fatal): {}", ex.getMessage());
             return null;
         }
     }

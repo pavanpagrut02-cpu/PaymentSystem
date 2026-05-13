@@ -26,6 +26,12 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'add-money',
+    loadComponent: () =>
+      import('./features/add-money/add-money.component').then(m => m.AddMoneyComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'send-money',
     loadComponent: () =>
       import('./features/send-money/send-money.component').then(m => m.SendMoneyComponent),
