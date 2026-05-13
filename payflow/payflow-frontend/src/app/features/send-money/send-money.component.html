@@ -1,0 +1,231 @@
+<div class="page-header">
+  <h1>Send Money</h1>
+  <p>Transfer funds instantly to any PayFlow user</p>
+</div>
+
+<div class="page-body">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+
+      <!-- Success Result -->
+      <div *ngIf="result" class="pf-card mb-4">
+        <div style="text-align:center;padding:16px 0;">
+          <div style="width:64px;height:64px;background:#d1fae5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:30px;color:#059669;">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <h5 style="font-weight:700;margin-bottom:4px;">Payment Successful!</h5>
+          <p style="color:var(--text-muted);font-size:14px;margin-bottom:24px;">Your money has been sent</p>
+
+          <div style="font-size:36px;font-weight:800;color:var(--text);letter-spacing:-1px;margin-bottom:24px;">
+            {{ formatAmount(result.amount) }}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--bg);border-radius:12px;padding:16px;margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;">
+              <span style="color:var(--text-muted);">To</span>
+              <span style="font-weight:600;">{{ result.receiverName }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;">
+              <span style="color:var(--text-muted);">Status</span>
+              <span class="badge-status success"><i class="bi bi-check-circle-fill"></i>{{ result.status | titlecase }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;">
+              <span style="color:var(--text-muted);">Description</span>
+              <span style="font-weight:600;">{{ result.description || '—' }}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;">
+              <span style="color:var(--text-muted);">Transaction ID</span>
+              <span style="font-weight:600;font-size:11px;word-break:break-all;">{{ result.transactionId }}</span>
+            </div>
+          </div>
+
+          <button class="btn-primary-pf" (click)="resetResult()">
+            <i class="bi bi-plus-circle"></i> Send Another Payment
+          </button>
+        </div>
+      </div>
+
+      <!-- Send Form -->
+      <div *ngIf="!result" class="pf-card">
+
+        <!-- Tab switch -->
+        <div style="display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:24px;">
+          <button
+            style="flex:1;padding:9px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;"
+            [style.background]="activeTab === 'manual' ? 'white' : 'transparent'"
+            [style.color]="activeTab === 'manual' ? 'var(--primary)' : 'var(--text-muted)'"
+            [style.box-shadow]="activeTab === 'manual' ? 'var(--shadow)' : 'none'"
+            (click)="setTab('manual')">
+            <i class="bi bi-keyboard me-2"></i>Enter ID
+          </button>
+          <button
+            style="flex:1;padding:9px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;"
+            [style.background]="activeTab === 'qr' ? 'white' : 'transparent'"
+            [style.color]="activeTab === 'qr' ? 'var(--primary)' : 'var(--text-muted)'"
+            [style.box-shadow]="activeTab === 'qr' ? 'var(--shadow)' : 'none'"
+            (click)="setTab('qr')">
+            <i class="bi bi-qr-code-scan me-2"></i>Scan QR
+          </button>
+        </div>
+
+        <!-- Error -->
+        <div class="pf-alert error mb-3" *ngIf="errorMessage">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <!-- ── Manual Tab ── -->
+        <form *ngIf="activeTab === 'manual'" [formGroup]="sendForm" (ngSubmit)="onSendManual()" novalidate>
+          <div class="form-group">
+            <label for="receiverId">Recipient User ID</label>
+            <div class="input-wrapper">
+              <i class="bi bi-person-badge"></i>
+              <input
+                id="receiverId"
+                type="text"
+                class="form-control"
+                [class.is-invalid]="f['receiverId'].touched && f['receiverId'].invalid"
+                formControlName="receiverId"
+                placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+              />
+            </div>
+            <div class="invalid-feedback" *ngIf="f['receiverId'].touched && f['receiverId'].errors">
+              <span *ngIf="f['receiverId'].errors?.['required']">Recipient ID is required</span>
+              <span *ngIf="f['receiverId'].errors?.['pattern']">Enter a valid UUID format</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="amount">Amount (₹)</label>
+            <div class="input-wrapper">
+              <i class="bi bi-currency-rupee"></i>
+              <input
+                id="amount"
+                type="number"
+                class="form-control"
+                [class.is-invalid]="f['amount'].touched && f['amount'].invalid"
+                formControlName="amount"
+                placeholder="Enter amount (min ₹1)"
+                min="1"
+                step="0.01"
+              />
+            </div>
+            <div class="invalid-feedback" *ngIf="f['amount'].touched && f['amount'].errors">
+              <span *ngIf="f['amount'].errors?.['required']">Amount is required</span>
+              <span *ngIf="f['amount'].errors?.['min']">Minimum amount is ₹1</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Note <span style="color:var(--text-muted);font-weight:400;">(optional)</span></label>
+            <div class="input-wrapper">
+              <i class="bi bi-chat-text"></i>
+              <input
+                id="description"
+                type="text"
+                class="form-control"
+                formControlName="description"
+                placeholder="e.g. Lunch split, Rent..."
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary-pf mt-2" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm"></span>
+            <i *ngIf="!loading" class="bi bi-send-fill"></i>
+            {{ loading ? 'Sending...' : 'Send Money' }}
+          </button>
+        </form>
+
+        <!-- ── QR Tab ── -->
+        <div *ngIf="activeTab === 'qr'">
+          <!-- QR Data Input -->
+          <div class="pf-alert error mb-3" *ngIf="qrError">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ qrError }}</span>
+          </div>
+
+          <div class="form-group">
+            <label>QR Data (User ID from QR code)</label>
+            <div class="input-wrapper">
+              <i class="bi bi-qr-code"></i>
+              <input
+                type="text"
+                class="form-control"
+                [formControl]="$any(qrScanForm.get('qrData'))"
+                placeholder="Paste QR data here..."
+              />
+            </div>
+            <small style="color:var(--text-muted);font-size:12px;margin-top:6px;display:block;">
+              <i class="bi bi-info-circle me-1"></i>
+              Scan the recipient's QR code with your phone camera and paste the decoded text here.
+            </small>
+          </div>
+
+          <button type="button" class="btn-outline-pf mb-4 w-100" (click)="onScanQr()" [disabled]="qrLoading || !qrScanForm.get('qrData')?.value">
+            <span *ngIf="qrLoading" class="spinner-border spinner-border-sm"></span>
+            <i *ngIf="!qrLoading" class="bi bi-search"></i>
+            {{ qrLoading ? 'Looking up...' : 'Lookup Recipient' }}
+          </button>
+
+          <!-- Scanned User Preview -->
+          <div *ngIf="scannedUser" style="background:var(--primary-light);border-radius:12px;padding:16px;margin-bottom:20px;display:flex;align-items:center;gap:14px;">
+            <div style="width:44px;height:44px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;">
+              {{ getInitial(scannedUser.name) }}
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:15px;color:var(--text);">{{ scannedUser.name }}</div>
+              <div style="font-size:13px;color:var(--text-muted);">{{ scannedUser.email }}</div>
+            </div>
+            <i class="bi bi-check-circle-fill ms-auto" style="color:var(--success);font-size:20px;"></i>
+          </div>
+
+          <!-- Send form after QR lookup -->
+          <form *ngIf="scannedUser" [formGroup]="qrScanForm" (ngSubmit)="onSendViaQr()" novalidate>
+            <div class="form-group">
+              <label for="qrAmount">Amount (₹)</label>
+              <div class="input-wrapper">
+                <i class="bi bi-currency-rupee"></i>
+                <input
+                  id="qrAmount"
+                  type="number"
+                  class="form-control"
+                  [class.is-invalid]="qf['amount'].touched && qf['amount'].invalid"
+                  formControlName="amount"
+                  placeholder="Enter amount (min ₹1)"
+                  min="1"
+                  step="0.01"
+                />
+              </div>
+              <div class="invalid-feedback" *ngIf="qf['amount'].touched && qf['amount'].errors">
+                <span *ngIf="qf['amount'].errors?.['required']">Amount is required</span>
+                <span *ngIf="qf['amount'].errors?.['min']">Minimum amount is ₹1</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="qrDesc">Note <span style="color:var(--text-muted);font-weight:400;">(optional)</span></label>
+              <div class="input-wrapper">
+                <i class="bi bi-chat-text"></i>
+                <input
+                  id="qrDesc"
+                  type="text"
+                  class="form-control"
+                  formControlName="description"
+                  placeholder="e.g. Lunch split..."
+                />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary-pf" [disabled]="loading">
+              <span *ngIf="loading" class="spinner-border spinner-border-sm"></span>
+              <i *ngIf="!loading" class="bi bi-send-fill"></i>
+              {{ loading ? 'Sending...' : 'Pay ' + scannedUser.name }}
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

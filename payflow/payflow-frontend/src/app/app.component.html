@@ -1,0 +1,73 @@
+<!-- Sidebar overlay (mobile) -->
+<div *ngIf="isAuthenticated" class="sidebar-overlay" [class.d-block]="sidebarOpen" (click)="sidebarOpen = false"></div>
+
+<div class="app-wrapper">
+  <!-- ── Sidebar (only when authenticated) ── -->
+  <nav *ngIf="isAuthenticated" class="sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i class="bi bi-lightning-charge-fill"></i>
+      </div>
+      <span>PayFlow</span>
+    </div>
+
+    <div class="sidebar-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-link" (click)="sidebarOpen = false">
+        <i class="bi bi-house-door"></i>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/send-money" routerLinkActive="active" class="nav-link" (click)="sidebarOpen = false">
+        <i class="bi bi-send"></i>
+        <span>Send Money</span>
+      </a>
+      <a routerLink="/transactions" routerLinkActive="active" class="nav-link" (click)="sidebarOpen = false">
+        <i class="bi bi-clock-history"></i>
+        <span>Transactions</span>
+      </a>
+      <a routerLink="/qr-code" routerLinkActive="active" class="nav-link" (click)="sidebarOpen = false">
+        <i class="bi bi-qr-code-scan"></i>
+        <span>QR Code</span>
+      </a>
+      <a routerLink="/profile" routerLinkActive="active" class="nav-link" (click)="sidebarOpen = false">
+        <i class="bi bi-person-circle"></i>
+        <span>Profile</span>
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">{{ userInitial }}</div>
+      <div class="user-details">
+        <div class="user-name">{{ userName }}</div>
+        <div class="user-email">{{ userEmail }}</div>
+      </div>
+      <button class="btn-logout" title="Logout" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Main Content ── -->
+  <main [class.main-content]="isAuthenticated">
+    <!-- Mobile header (only when authenticated) -->
+    <div *ngIf="isAuthenticated" class="mobile-header">
+      <span class="mobile-brand"><i class="bi bi-lightning-charge-fill me-2 text-primary"></i>PayFlow</span>
+      <button class="btn-menu" (click)="toggleSidebar()">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+
+    <!-- Single router-outlet — always present -->
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<!-- ── Toast Notifications ── -->
+<div class="toast-container">
+  <div *ngFor="let toast of toasts" class="toast-pf" [class]="toast.type">
+    <i class="bi" [ngClass]="toastIcon(toast.type)"></i>
+    <span>{{ toast.message }}</span>
+    <button class="toast-close" (click)="removeToast(toast.id)">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+</div>

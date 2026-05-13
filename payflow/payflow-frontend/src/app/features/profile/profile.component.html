@@ -1,0 +1,145 @@
+<div class="page-header">
+  <h1>My Profile</h1>
+  <p>Your account details and information</p>
+</div>
+
+<div class="page-body">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="spinner-pf">
+    <span class="spinner-border" style="width:32px;height:32px;border-width:3px;color:var(--primary);"></span>
+  </div>
+
+  <div *ngIf="!loading && currentUser" class="row g-4">
+
+    <!-- Profile Card -->
+    <div class="col-lg-4">
+      <div class="pf-card" style="text-align:center;">
+        <!-- Avatar -->
+        <div style="width:88px;height:88px;border-radius:50%;background:var(--primary-gradient);color:white;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;margin:0 auto 16px;">
+          {{ userInitial }}
+        </div>
+
+        <h5 style="font-weight:700;font-size:20px;margin-bottom:4px;">{{ currentUser.name }}</h5>
+        <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px;">{{ currentUser.email }}</p>
+
+        <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:0.3px;"
+          [style.background]="currentUser.role === 'ADMIN' ? '#fef3c7' : 'var(--primary-light)'"
+          [style.color]="currentUser.role === 'ADMIN' ? '#92400e' : 'var(--primary)'">
+          <i class="bi" [ngClass]="currentUser.role === 'ADMIN' ? 'bi-shield-fill' : 'bi-person-fill'"></i>
+          {{ currentUser.role | titlecase }}
+        </span>
+
+        <div class="divider mt-3"></div>
+
+        <button class="btn-outline-pf w-100" style="justify-content:center;color:var(--danger);border-color:var(--danger);" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i> Sign Out
+        </button>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="col-lg-8">
+      <div class="pf-card">
+        <h6 style="font-weight:700;font-size:16px;margin-bottom:20px;">Account Information</h6>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Name -->
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg);border-radius:10px;">
+            <div style="width:38px;height:38px;border-radius:10px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:16px;flex-shrink:0;">
+              <i class="bi bi-person"></i>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;">Full Name</div>
+              <div style="font-size:15px;font-weight:600;color:var(--text);margin-top:2px;">{{ currentUser.name }}</div>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg);border-radius:10px;">
+            <div style="width:38px;height:38px;border-radius:10px;background:#fef3c7;display:flex;align-items:center;justify-content:center;color:#d97706;font-size:16px;flex-shrink:0;">
+              <i class="bi bi-envelope"></i>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;">Email Address</div>
+              <div style="font-size:15px;font-weight:600;color:var(--text);margin-top:2px;">{{ currentUser.email }}</div>
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg);border-radius:10px;">
+            <div style="width:38px;height:38px;border-radius:10px;background:#d1fae5;display:flex;align-items:center;justify-content:center;color:#059669;font-size:16px;flex-shrink:0;">
+              <i class="bi bi-phone"></i>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;">Mobile Number</div>
+              <div style="font-size:15px;font-weight:600;color:var(--text);margin-top:2px;">{{ currentUser.phone || 'Not provided' }}</div>
+            </div>
+          </div>
+
+          <!-- User ID -->
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:14px;background:var(--bg);border-radius:10px;">
+            <div style="width:38px;height:38px;border-radius:10px;background:#fce7f3;display:flex;align-items:center;justify-content:center;color:#be185d;font-size:16px;flex-shrink:0;">
+              <i class="bi bi-fingerprint"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;">User ID</div>
+              <div style="font-family:monospace;font-size:12px;font-weight:600;color:var(--text);margin-top:4px;word-break:break-all;line-height:1.6;">{{ currentUser.id }}</div>
+            </div>
+          </div>
+
+          <!-- Member Since -->
+          <div *ngIf="currentUser.createdAt" style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg);border-radius:10px;">
+            <div style="width:38px;height:38px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;color:#2563eb;font-size:16px;flex-shrink:0;">
+              <i class="bi bi-calendar3"></i>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;">Member Since</div>
+              <div style="font-size:15px;font-weight:600;color:var(--text);margin-top:2px;">{{ memberSince }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Actions -->
+      <div class="pf-card mt-4">
+        <h6 style="font-weight:700;font-size:16px;margin-bottom:16px;">Quick Links</h6>
+        <div class="row g-3">
+          <div class="col-6">
+            <a routerLink="/send-money" style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg);border-radius:10px;text-decoration:none;color:var(--text);transition:all 0.15s;"
+              onmouseenter="this.style.background='var(--primary-light)'"
+              onmouseleave="this.style.background='var(--bg)'">
+              <i class="bi bi-send-fill" style="font-size:20px;color:var(--primary);"></i>
+              <span style="font-size:14px;font-weight:600;">Send Money</span>
+            </a>
+          </div>
+          <div class="col-6">
+            <a routerLink="/transactions" style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg);border-radius:10px;text-decoration:none;color:var(--text);transition:all 0.15s;"
+              onmouseenter="this.style.background='var(--primary-light)'"
+              onmouseleave="this.style.background='var(--bg)'">
+              <i class="bi bi-clock-history" style="font-size:20px;color:var(--warning);"></i>
+              <span style="font-size:14px;font-weight:600;">History</span>
+            </a>
+          </div>
+          <div class="col-6">
+            <a routerLink="/qr-code" style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg);border-radius:10px;text-decoration:none;color:var(--text);transition:all 0.15s;"
+              onmouseenter="this.style.background='var(--primary-light)'"
+              onmouseleave="this.style.background='var(--bg)'">
+              <i class="bi bi-qr-code-scan" style="font-size:20px;color:var(--success);"></i>
+              <span style="font-size:14px;font-weight:600;">QR Code</span>
+            </a>
+          </div>
+          <div class="col-6">
+            <a routerLink="/dashboard" style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg);border-radius:10px;text-decoration:none;color:var(--text);transition:all 0.15s;"
+              onmouseenter="this.style.background='var(--primary-light)'"
+              onmouseleave="this.style.background='var(--bg)'">
+              <i class="bi bi-house-door" style="font-size:20px;color:#8b5cf6;"></i>
+              <span style="font-size:14px;font-weight:600;">Dashboard</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

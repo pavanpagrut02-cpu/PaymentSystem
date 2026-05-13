@@ -1,0 +1,136 @@
+<div class="page-header">
+  <h1>{{ greeting }}, {{ firstName }} 👋</h1>
+  <p>{{ formattedDate }}</p>
+</div>
+
+<div class="page-body">
+
+  <!-- ── Wallet + Quick Actions ── -->
+  <div class="row g-4 mb-4">
+
+    <!-- Wallet Card -->
+    <div class="col-lg-5">
+      <div class="wallet-card h-100">
+        <div style="position:relative;z-index:1">
+          <div style="font-size:13px;opacity:0.75;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">
+            <i class="bi bi-wallet2 me-2"></i>Wallet Balance
+          </div>
+
+          <div *ngIf="walletLoading" style="font-size:32px;font-weight:800;">
+            <span class="spinner-border spinner-border-sm"></span>
+          </div>
+          <div *ngIf="!walletLoading && wallet" style="font-size:36px;font-weight:800;letter-spacing:-1px;margin-bottom:4px;">
+            {{ formatAmount(wallet.balance) }}
+          </div>
+          <div *ngIf="!walletLoading && walletError" style="font-size:18px;opacity:0.75;">
+            Balance unavailable
+          </div>
+
+          <div style="font-size:13px;opacity:0.65;margin-top:8px;">{{ wallet?.currency ?? 'INR' }} Account</div>
+
+          <div class="divider" style="border-color:rgba(255,255,255,0.2);margin:20px 0;"></div>
+
+          <div style="font-size:12px;opacity:0.65;margin-bottom:4px;">Account Holder</div>
+          <div style="font-size:15px;font-weight:700;">{{ currentUser?.name }}</div>
+          <div style="font-size:12px;opacity:0.65;margin-top:4px;">{{ currentUser?.email }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-7">
+      <div class="pf-card h-100">
+        <h6 style="font-weight:700;margin-bottom:18px;color:var(--text-muted);font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">
+          Quick Actions
+        </h6>
+        <div class="row g-3">
+          <div class="col-6 col-sm-4 col-md-3">
+            <a routerLink="/send-money" class="quick-action">
+              <div class="qa-icon" style="background:#eef2ff;color:#4f46e5;">
+                <i class="bi bi-send-fill"></i>
+              </div>
+              <span>Send Money</span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-4 col-md-3">
+            <a routerLink="/qr-code" class="quick-action">
+              <div class="qa-icon" style="background:#d1fae5;color:#059669;">
+                <i class="bi bi-qr-code-scan"></i>
+              </div>
+              <span>QR Code</span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-4 col-md-3">
+            <a routerLink="/transactions" class="quick-action">
+              <div class="qa-icon" style="background:#fef3c7;color:#d97706;">
+                <i class="bi bi-clock-history"></i>
+              </div>
+              <span>History</span>
+            </a>
+          </div>
+          <div class="col-6 col-sm-4 col-md-3">
+            <a routerLink="/profile" class="quick-action">
+              <div class="qa-icon" style="background:#fce7f3;color:#be185d;">
+                <i class="bi bi-person-fill"></i>
+              </div>
+              <span>Profile</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- User ID info box -->
+        <div class="pf-alert info mt-4 mb-0" style="font-size:12px;">
+          <i class="bi bi-info-circle-fill"></i>
+          <div>
+            <strong>Your User ID</strong><br>
+            <code style="font-size:11px;word-break:break-all;">{{ currentUser?.id }}</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Recent Transactions ── -->
+  <div class="pf-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <h6 style="font-weight:700;font-size:16px;margin:0;">Recent Transactions</h6>
+      <a routerLink="/transactions" style="font-size:13px;font-weight:600;color:var(--primary);text-decoration:none;">
+        View all <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="txLoading" class="spinner-pf">
+      <span class="spinner-border" style="width:28px;height:28px;border-width:3px;"></span>
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="!txLoading && recentTransactions.length === 0" class="empty-state">
+      <i class="bi bi-inbox"></i>
+      <p>No transactions yet.<br>Send money to get started!</p>
+    </div>
+
+    <!-- List -->
+    <div *ngIf="!txLoading && recentTransactions.length > 0">
+      <div *ngFor="let tx of recentTransactions" class="transaction-item">
+        <div class="tx-icon" [ngClass]="txClass(tx.type)">
+          <i class="bi" [ngClass]="txIcon(tx.type)"></i>
+        </div>
+        <div class="tx-details">
+          <div class="tx-title">{{ tx.description || (tx.type | titlecase) }}</div>
+          <div class="tx-sub">{{ formatDate(tx.createdAt) }}</div>
+          <div class="mt-1">
+            <span class="badge-status" [ngClass]="tx.status.toLowerCase()">
+              <i class="bi" [ngClass]="tx.status === 'SUCCESS' ? 'bi-check-circle-fill' : tx.status === 'FAILED' ? 'bi-x-circle-fill' : 'bi-clock-fill'"></i>
+              {{ tx.status | titlecase }}
+            </span>
+          </div>
+        </div>
+        <div class="tx-amount" [ngClass]="txAmountClass(tx.type)">
+          {{ txAmountPrefix(tx.type) }}{{ formatAmount(tx.amount) }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

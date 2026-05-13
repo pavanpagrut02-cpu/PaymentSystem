@@ -1,0 +1,104 @@
+<div class="page-header">
+  <h1>Transaction History</h1>
+  <p>All your payments and transfers</p>
+</div>
+
+<div class="page-body">
+
+  <!-- Filter bar -->
+  <div class="pf-card mb-4" style="padding:16px 20px;">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <span style="font-size:13px;font-weight:600;color:var(--text-muted);">Filter by:</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button
+          *ngFor="let filter of [{label:'All', value:''},{label:'Sent', value:'SEND'},{label:'Received', value:'RECEIVE'},{label:'Refund', value:'REFUND'},{label:'Top-up', value:'TOP_UP'}]"
+          style="padding:5px 14px;border-radius:20px;border:1.5px solid;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;"
+          [style.background]="filterType === filter.value ? 'var(--primary)' : 'transparent'"
+          [style.borderColor]="filterType === filter.value ? 'var(--primary)' : 'var(--border)'"
+          [style.color]="filterType === filter.value ? 'white' : 'var(--text-muted)'"
+          (click)="filterType = filter.value">
+          {{ filter.label }}
+        </button>
+      </div>
+      <div class="ms-auto" style="font-size:13px;color:var(--text-muted);" *ngIf="!loading">
+        {{ totalElements }} total transactions
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="spinner-pf">
+    <span class="spinner-border" style="width:32px;height:32px;border-width:3px;color:var(--primary);"></span>
+  </div>
+
+  <!-- Error -->
+  <div class="pf-alert error" *ngIf="errorMessage && !loading">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <!-- Transactions list -->
+  <div *ngIf="!loading && !errorMessage" class="pf-card">
+
+    <!-- Empty state -->
+    <div *ngIf="filteredTransactions.length === 0" class="empty-state">
+      <i class="bi bi-inbox"></i>
+      <p>No transactions found.</p>
+    </div>
+
+    <!-- Transaction items -->
+    <div *ngFor="let tx of filteredTransactions; let last = last">
+      <div class="transaction-item" [style.paddingBottom]="last ? '0' : ''" [style.borderBottom]="last ? 'none' : ''">
+        <div class="tx-icon" [ngClass]="txClass(tx.type)">
+          <i class="bi" [ngClass]="txIcon(tx.type)"></i>
+        </div>
+        <div class="tx-details">
+          <div class="tx-title">
+            {{ tx.description || (tx.type | titlecase) }}
+          </div>
+          <div class="tx-sub">{{ formatDate(tx.createdAt) }}</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap;">
+            <span class="badge-status" [ngClass]="tx.status.toLowerCase()">
+              <i class="bi"
+                [ngClass]="tx.status === 'SUCCESS' ? 'bi-check-circle-fill' :
+                            tx.status === 'FAILED'  ? 'bi-x-circle-fill' :
+                            'bi-clock-fill'"></i>
+              {{ tx.status | titlecase }}
+            </span>
+            <span style="font-size:11px;color:var(--text-muted);background:var(--bg);border-radius:6px;padding:2px 8px;">
+              {{ tx.type | titlecase }}
+            </span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div class="tx-amount" [ngClass]="isDebitForUser(tx) ? 'debit' : 'credit'">
+            {{ isDebitForUser(tx) ? '−' : '+' }}{{ formatAmount(tx.amount) }}
+          </div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:3px;word-break:break-all;max-width:130px;">
+            {{ tx.id | slice:0:16 }}…
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="!loading && totalPages > 1" class="pf-pagination">
+    <button (click)="goToPage(page - 1)" [disabled]="page === 0">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+    <ng-container *ngFor="let p of pages">
+      <button
+        *ngIf="p === 0 || p === totalPages - 1 || (p >= page - 2 && p <= page + 2)"
+        [class.active]="p === page"
+        (click)="goToPage(p)">
+        {{ p + 1 }}
+      </button>
+    </ng-container>
+    <button (click)="goToPage(page + 1)" [disabled]="page === totalPages - 1">
+      <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+
+</div>

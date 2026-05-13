@@ -1,0 +1,116 @@
+<div class="auth-page">
+  <!-- Left: Login form -->
+  <div class="auth-left">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon">
+          <i class="bi bi-lightning-charge-fill"></i>
+        </div>
+        <h1>PayFlow</h1>
+        <p>Sign in to your account</p>
+      </div>
+
+      <!-- Error alert -->
+      <div class="pf-alert error" *ngIf="errorMessage">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-wrapper">
+            <i class="bi bi-envelope"></i>
+            <input
+              id="email"
+              type="email"
+              class="form-control"
+              [class.is-invalid]="f['email'].touched && f['email'].invalid"
+              formControlName="email"
+              placeholder="john@example.com"
+              autocomplete="email"
+            />
+          </div>
+          <div class="invalid-feedback" *ngIf="f['email'].touched && f['email'].errors">
+            <span *ngIf="f['email'].errors?.['required']">Email is required</span>
+            <span *ngIf="f['email'].errors?.['email']">Please enter a valid email</span>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrapper">
+            <i class="bi bi-lock"></i>
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              class="form-control"
+              [class.is-invalid]="f['password'].touched && f['password'].invalid"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            />
+            <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
+              <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </button>
+          </div>
+          <div class="invalid-feedback" *ngIf="f['password'].touched && f['password'].errors">
+            <span *ngIf="f['password'].errors?.['required']">Password is required</span>
+            <span *ngIf="f['password'].errors?.['minlength']">Minimum 8 characters</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary-pf mt-2" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm"></span>
+          <i *ngIf="!loading" class="bi bi-box-arrow-in-right"></i>
+          {{ loading ? 'Signing in...' : 'Sign In' }}
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Don't have an account?&nbsp;<a routerLink="/register">Create one</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Feature panel -->
+  <div class="auth-right">
+    <div class="side-content text-white" style="position:relative;z-index:1">
+      <div style="font-size:48px;margin-bottom:24px;">
+        <i class="bi bi-lightning-charge-fill"></i>
+      </div>
+      <h2 style="font-size:28px;font-weight:800;margin-bottom:12px;letter-spacing:-0.5px;">
+        Fast & Secure Payments
+      </h2>
+      <p style="opacity:0.8;font-size:15px;line-height:1.7;margin-bottom:32px;">
+        Send money instantly to anyone, track all transactions in real time and pay with a simple QR scan.
+      </p>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.1);border-radius:12px;padding:14px 16px;">
+          <i class="bi bi-shield-check-fill" style="font-size:22px;flex-shrink:0;"></i>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Bank-grade Security</div>
+            <div style="opacity:0.7;font-size:13px;">JWT authentication & encrypted transfers</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.1);border-radius:12px;padding:14px 16px;">
+          <i class="bi bi-lightning-fill" style="font-size:22px;flex-shrink:0;"></i>
+          <div>
+            <div style="font-weight:700;font-size:14px;">Instant Transfers</div>
+            <div style="opacity:0.7;font-size:13px;">Send money in milliseconds</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.1);border-radius:12px;padding:14px 16px;">
+          <i class="bi bi-qr-code-scan" style="font-size:22px;flex-shrink:0;"></i>
+          <div>
+            <div style="font-weight:700;font-size:14px;">QR Code Payments</div>
+            <div style="opacity:0.7;font-size:13px;">Scan and pay in seconds</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
