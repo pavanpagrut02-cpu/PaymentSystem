@@ -24,6 +24,8 @@ public class TransactionResponse {
     private String type;
     private String description;
     private UUID referenceId;
+    private String senderName;
+    private String receiverName;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

@@ -30,4 +30,7 @@ public class TransactionRequest {
     private String status;  // SUCCESS | FAILED | PENDING
 
     private UUID referenceId;
+
+    private String senderName;
+    private String receiverName;
 }

@@ -50,6 +50,12 @@ public class Transaction {
     @Column(length = 255)
     private String description;
 
+    @Column(name = "sender_name", length = 100)
+    private String senderName;
+
+    @Column(name = "receiver_name", length = 100)
+    private String receiverName;
+
     /** Idempotency key – set by the calling service. */
     @Column(name = "reference_id", unique = true)
     private UUID referenceId;

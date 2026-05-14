@@ -17,6 +17,7 @@ import java.util.UUID;
 public class TransactionResponse {
 
     private UUID id;
+    private UUID referenceId;
     private UUID senderId;
     private UUID receiverId;
     private BigDecimal amount;

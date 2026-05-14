@@ -21,4 +21,6 @@ public class TransactionRequest {
     private String description;
     private String type;   // SEND | RECEIVE | REFUND
     private String status; // SUCCESS | FAILED | PENDING
+    private String senderName;
+    private String receiverName;
 }

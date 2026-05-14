@@ -47,6 +47,10 @@ resilience4j:
         sliding-window-size: 5
         failure-rate-threshold: 80
         wait-duration-in-open-state: 5s
+      email-service:
+        sliding-window-size: 5
+        failure-rate-threshold: 80
+        wait-duration-in-open-state: 5s
 
 springdoc:
   api-docs:

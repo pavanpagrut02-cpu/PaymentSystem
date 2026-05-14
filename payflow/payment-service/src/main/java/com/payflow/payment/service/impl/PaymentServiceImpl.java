@@ -1,5 +1,6 @@
 package com.payflow.payment.service.impl;
 
+import com.payflow.payment.client.EmailServiceClient;
 import com.payflow.payment.client.NotificationServiceClient;
 import com.payflow.payment.client.TransactionServiceClient;
 import com.payflow.payment.client.UserServiceClient;
@@ -22,6 +23,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final UserServiceClient userServiceClient;
     private final TransactionServiceClient transactionServiceClient;
     private final NotificationServiceClient notificationServiceClient;
+    private final EmailServiceClient emailServiceClient;
 
     @Override
     public PaymentResponse sendPayment(UUID senderId, PaymentRequest request) {
@@ -37,24 +39,31 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         // 2. Debit sender's wallet (user-service performs the balance check)
+        WalletDto senderWallet = null;
         try {
-            userServiceClient.debitWallet(WalletUpdateRequest.builder()
+            ApiResponse<WalletDto> debitResponse = userServiceClient.debitWallet(WalletUpdateRequest.builder()
                     .userId(senderId)
                     .amount(request.getAmount())
                     .build());
+            senderWallet = (debitResponse != null && debitResponse.getData() != null)
+                    ? debitResponse.getData() : null;
         } catch (Exception ex) {
             log.error("Failed to debit sender wallet: {}", ex.getMessage());
             recordTransaction(senderId, request.getReceiverId(), request, "FAILED");
             sendNotification(sender, receiver, request, null, "PAYMENT_FAILED");
+            sendTransactionEmail(sender, receiver, request, null, "FAILED", null, null);
             throw new PaymentException("Payment failed: " + ex.getMessage());
         }
 
         // 3. Credit receiver's wallet
+        WalletDto receiverWallet = null;
         try {
-            userServiceClient.creditWallet(WalletUpdateRequest.builder()
+            ApiResponse<WalletDto> creditResponse = userServiceClient.creditWallet(WalletUpdateRequest.builder()
                     .userId(request.getReceiverId())
                     .amount(request.getAmount())
                     .build());
+            receiverWallet = (creditResponse != null && creditResponse.getData() != null)
+                    ? creditResponse.getData() : null;
         } catch (Exception ex) {
             // Compensate: reverse the debit
             log.error("Failed to credit receiver. Reversing debit for sender={}", senderId);
@@ -64,6 +73,7 @@ public class PaymentServiceImpl implements PaymentService {
                     .build());
             recordTransaction(senderId, request.getReceiverId(), request, "FAILED");
             sendNotification(sender, receiver, request, null, "PAYMENT_FAILED");
+            sendTransactionEmail(sender, receiver, request, null, "FAILED", null, null);
             throw new PaymentException("Payment failed during credit. Debit reversed.");
         }
 
@@ -72,6 +82,12 @@ public class PaymentServiceImpl implements PaymentService {
 
         // 5. Send notifications (non-critical – failures are swallowed by fallback)
         sendNotification(sender, receiver, request, txn != null ? txn.getId() : null, "PAYMENT_SUCCESS");
+
+        // 6. Send rich transaction emails via email-service
+        sendTransactionEmail(sender, receiver, request, txn,
+                "SUCCESS",
+                senderWallet != null ? senderWallet.getBalance() : null,
+                receiverWallet != null ? receiverWallet.getBalance() : null);
 
         log.info("Payment successful: transactionId={}", txn != null ? txn.getId() : "N/A");
 
@@ -129,6 +145,29 @@ public class PaymentServiceImpl implements PaymentService {
             log.warn("Notification dispatch failed (non-fatal): {}", ex.getMessage());
         }
 
+        // 5. Send rich email via email-service (non-critical)
+        try {
+            emailServiceClient.sendTransactionEmail(
+                    TransactionEmailRequest.builder()
+                            .transactionId(txn != null ? txn.getId() : null)
+                            .referenceId(txn != null ? txn.getReferenceId() : null)
+                            .type("TOP_UP")
+                            .status("SUCCESS")
+                            .amount(request.getAmount())
+                            .currency("INR")
+                            .description(request.getDescription() != null
+                                    ? request.getDescription() : "Wallet Top-Up")
+                            .senderEmail(user.getEmail())
+                            .senderName(user.getName())
+                            .senderBalanceAfter(newBalance)
+                            .receiverEmail(user.getEmail())
+                            .receiverName(user.getName())
+                            .receiverBalanceAfter(newBalance)
+                            .build());
+        } catch (Exception ex) {
+            log.warn("Email dispatch failed (non-fatal): {}", ex.getMessage());
+        }
+
         log.info("Money added successfully: userId={}, amount={}", userId, request.getAmount());
 
         return AddMoneyResponse.builder()
@@ -156,6 +195,8 @@ public class PaymentServiceImpl implements PaymentService {
     private TransactionResponse recordTransaction(UUID senderId, UUID receiverId,
                                                    PaymentRequest request, String status) {
         try {
+            UserDto sender   = getUserOrThrow(senderId);
+            UserDto receiver = getUserOrThrow(receiverId);
             ApiResponse<TransactionResponse> response = transactionServiceClient.createTransaction(
                     TransactionRequest.builder()
                             .senderId(senderId)
@@ -164,6 +205,8 @@ public class PaymentServiceImpl implements PaymentService {
                             .description(request.getDescription())
                             .type("SEND")
                             .status(status)
+                            .senderName(sender.getName())
+                            .receiverName(receiver.getName())
                             .build());
             return (response != null && response.isSuccess()) ? response.getData() : null;
         } catch (Exception ex) {
@@ -174,6 +217,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private TransactionResponse recordAddMoneyTransaction(UUID userId, AddMoneyRequest request) {
         try {
+            UserDto user = getUserOrThrow(userId);
             ApiResponse<TransactionResponse> response = transactionServiceClient.createTransaction(
                     TransactionRequest.builder()
                             .senderId(userId)
@@ -182,6 +226,8 @@ public class PaymentServiceImpl implements PaymentService {
                             .description(request.getDescription() != null ? request.getDescription() : "Wallet top-up")
                             .type("TOPUP")
                             .status("SUCCESS")
+                            .senderName(user.getName())
+                            .receiverName(user.getName())
                             .build());
             return (response != null && response.isSuccess()) ? response.getData() : null;
         } catch (Exception ex) {
@@ -215,6 +261,37 @@ public class PaymentServiceImpl implements PaymentService {
                     .build());
         } catch (Exception ex) {
             log.warn("Notification dispatch failed (non-fatal): {}", ex.getMessage());
+        }
+    }
+
+    /**
+     * Dispatches a rich HTML transaction email via email-service.
+     * Non-critical – failures are logged and swallowed.
+     */
+    private void sendTransactionEmail(UserDto sender, UserDto receiver,
+                                       PaymentRequest request, TransactionResponse txn,
+                                       String status,
+                                       java.math.BigDecimal senderBalanceAfter,
+                                       java.math.BigDecimal receiverBalanceAfter) {
+        try {
+            emailServiceClient.sendTransactionEmail(
+                    TransactionEmailRequest.builder()
+                            .transactionId(txn != null ? txn.getId() : null)
+                            .referenceId(txn != null ? txn.getReferenceId() : null)
+                            .type("SEND")
+                            .status(status)
+                            .amount(request.getAmount())
+                            .currency("INR")
+                            .description(request.getDescription())
+                            .senderEmail(sender.getEmail())
+                            .senderName(sender.getName())
+                            .senderBalanceAfter(senderBalanceAfter)
+                            .receiverEmail(receiver.getEmail())
+                            .receiverName(receiver.getName())
+                            .receiverBalanceAfter(receiverBalanceAfter)
+                            .build());
+        } catch (Exception ex) {
+            log.warn("Email dispatch failed (non-fatal): {}", ex.getMessage());
         }
     }
 }

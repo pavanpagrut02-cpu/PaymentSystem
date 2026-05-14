@@ -125,7 +125,12 @@
           <i class="bi" [ngClass]="tx.status === 'FAILED' ? 'bi-x-lg' : txIcon(effectiveType(tx))"></i>
         </div>
         <div class="tx-details">
-          <div class="tx-title">{{ tx.description || (effectiveType(tx) === 'RECEIVE' ? 'Received' : (tx.type | titlecase)) }}</div>
+          <div class="tx-title">
+            <ng-container *ngIf="effectiveType(tx) === 'RECEIVE' && tx.senderName">From: {{ tx.senderName }}</ng-container>
+            <ng-container *ngIf="effectiveType(tx) === 'SEND' && tx.receiverName">To: {{ tx.receiverName }}</ng-container>
+            <ng-container *ngIf="!tx.senderName && !tx.receiverName">{{ tx.description || (tx.type | titlecase) }}</ng-container>
+          </div>
+          <div class="tx-sub" *ngIf="(effectiveType(tx) === 'RECEIVE' && tx.senderName) || (effectiveType(tx) === 'SEND' && tx.receiverName)">{{ tx.description }}</div>
           <div class="tx-sub">{{ formatDate(tx.createdAt) }}</div>
           <div class="mt-1">
             <span class="badge-status" [ngClass]="tx.status.toLowerCase()">

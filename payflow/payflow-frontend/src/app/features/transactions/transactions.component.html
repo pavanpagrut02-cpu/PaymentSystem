@@ -54,8 +54,11 @@
         </div>
         <div class="tx-details">
           <div class="tx-title">
-            {{ tx.description || (tx.type | titlecase) }}
+            <ng-container *ngIf="effectiveType(tx) === 'RECEIVE' && tx.senderName">From: {{ tx.senderName }}</ng-container>
+            <ng-container *ngIf="effectiveType(tx) === 'SEND' && tx.receiverName">To: {{ tx.receiverName }}</ng-container>
+            <ng-container *ngIf="!tx.senderName && !tx.receiverName">{{ tx.description || (tx.type | titlecase) }}</ng-container>
           </div>
+          <div class="tx-sub" *ngIf="(effectiveType(tx) === 'RECEIVE' && tx.senderName) || (effectiveType(tx) === 'SEND' && tx.receiverName)">{{ tx.description }}</div>
           <div class="tx-sub">{{ formatDate(tx.createdAt) }}</div>
           <div style="display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap;">
             <span class="badge-status" [ngClass]="tx.status.toLowerCase()">

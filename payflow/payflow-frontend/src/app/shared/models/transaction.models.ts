@@ -5,6 +5,8 @@ export interface Transaction {
   id: string;
   senderId: string;
   receiverId: string;
+  senderName?: string;
+  receiverName?: string;
   amount: number;
   description: string;
   type: TransactionType;

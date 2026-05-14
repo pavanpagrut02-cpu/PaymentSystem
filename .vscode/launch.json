@@ -4,6 +4,7 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
+
         
 
 
@@ -22,42 +23,96 @@
             "name": "ApiGatewayApplication",
             "request": "launch",
             "mainClass": "com.payflow.gateway.ApiGatewayApplication",
-            "projectName": "api-gateway"
+            "projectName": "api-gateway",
+            "vmArgs": "-Dcom.sun.management.jmxremote.port=10006 -Dcom.sun.management.jmxremote.rmi.port=10006 -Djava.rmi.server.hostname=localhost -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"
         },
         {
             "type": "java",
             "name": "EurekaServerApplication",
             "request": "launch",
             "mainClass": "com.payflow.eureka.EurekaServerApplication",
-            "projectName": "eureka-server"
+            "projectName": "eureka-server",
+            "vmArgs": "-Dcom.sun.management.jmxremote.port=10005 -Dcom.sun.management.jmxremote.rmi.port=10005 -Djava.rmi.server.hostname=localhost -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"
         },
         {
             "type": "java",
             "name": "NotificationServiceApplication",
             "request": "launch",
             "mainClass": "com.payflow.notification.NotificationServiceApplication",
-            "projectName": "notification-service"
+            "projectName": "notification-service",
+            "vmArgs": "-Dcom.sun.management.jmxremote.port=10010 -Dcom.sun.management.jmxremote.rmi.port=10010 -Djava.rmi.server.hostname=localhost -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"
         },
         {
             "type": "java",
             "name": "PaymentServiceApplication",
             "request": "launch",
             "mainClass": "com.payflow.payment.PaymentServiceApplication",
-            "projectName": "payment-service"
+            "projectName": "payment-service",
+            "vmArgs": "-Dcom.sun.management.jmxremote.port=10008 -Dcom.sun.management.jmxremote.rmi.port=10008 -Djava.rmi.server.hostname=localhost -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"
         },
         {
             "type": "java",
             "name": "TransactionServiceApplication",
             "request": "launch",
             "mainClass": "com.payflow.transaction.TransactionServiceApplication",
-            "projectName": "transaction-service"
+            "projectName": "transaction-service",
+            "vmArgs": "-Dcom.sun.management.jmxremote.port=10009 -Dcom.sun.management.jmxremote.rmi.port=10009 -Djava.rmi.server.hostname=localhost -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"
         },
         {
             "type": "java",
             "name": "UserServiceApplication",
             "request": "launch",
             "mainClass": "com.payflow.user.UserServiceApplication",
-            "projectName": "user-service"
+            "projectName": "user-service",
+            "vmArgs": "-Dcom.sun.management.jmxremote.port=10007 -Dcom.sun.management.jmxremote.rmi.port=10007 -Djava.rmi.server.hostname=localhost -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"
+        },
+        {
+            "type": "java",
+            "name": "EmailServiceApplication",
+            "request": "launch",
+            "mainClass": "com.payflow.email.EmailServiceApplication",
+            "projectName": "email-service",
+            "vmArgs": "-Dcom.sun.management.jmxremote.port=10011 -Dcom.sun.management.jmxremote.rmi.port=10011 -Djava.rmi.server.hostname=localhost -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false",
+            "env": {
+                "MAIL_USERNAME": "pavanpagrut02@gmail.com",
+                "MAIL_PASSWORD": "bwyv jmvw jakq uxva"
+            }
+        }
+    ],
+    "compounds": [
+        {
+            "name": "PayFlow – Start All Services",
+            "configurations": [
+                "EurekaServerApplication",
+                "ApiGatewayApplication",
+                "UserServiceApplication",
+                "PaymentServiceApplication",
+                "TransactionServiceApplication",
+                "NotificationServiceApplication",
+                "EmailServiceApplication"
+            ],
+            "stopAll": true,
+            "presentation": {
+                "hidden": false,
+                "group": "PayFlow",
+                "order": 1
+            }
+        },
+        {
+            "name": "PayFlow – Core Only (no notifications)",
+            "configurations": [
+                "EurekaServerApplication",
+                "ApiGatewayApplication",
+                "UserServiceApplication",
+                "PaymentServiceApplication",
+                "TransactionServiceApplication"
+            ],
+            "stopAll": true,
+            "presentation": {
+                "hidden": false,
+                "group": "PayFlow",
+                "order": 2
+            }
         }
     ]
 }
