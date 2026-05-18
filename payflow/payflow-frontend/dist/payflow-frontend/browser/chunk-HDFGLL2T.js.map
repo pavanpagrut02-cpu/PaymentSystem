@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/core/services/payment.service.ts"],
-  "sourcesContent": ["import { Injectable } from '@angular/core';\r\nimport { HttpClient } from '@angular/common/http';\r\nimport { Observable, map } from 'rxjs';\r\nimport { PaymentResponse, SendMoneyRequest, WalletResponse } from '../../shared/models/payment.models';\r\nimport { ApiResponse } from '../../shared/models/api-response.model';\r\n\r\n@Injectable({ providedIn: 'root' })\r\nexport class PaymentService {\r\n  constructor(private http: HttpClient) {}\r\n\r\n  sendMoney(request: SendMoneyRequest): Observable<PaymentResponse> {\r\n    return this.http.post<ApiResponse<PaymentResponse>>('/api/payment/send', request).pipe(\r\n      map(res => res.data)\r\n    );\r\n  }\r\n\r\n  getWalletByUserId(userId: string): Observable<WalletResponse> {\r\n    return this.http.get<ApiResponse<WalletResponse>>(`/api/internal/wallet/${userId}`).pipe(\r\n      map(res => res.data)\r\n    );\r\n  }\r\n}\r\n"],
-  "mappings": ";;;;;;;;AAOM,IAAO,iBAAP,MAAO,gBAAc;EACzB,YAAoB,MAAgB;AAAhB,SAAA,OAAA;EAAmB;EAEvC,UAAU,SAAyB;AACjC,WAAO,KAAK,KAAK,KAAmC,qBAAqB,OAAO,EAAE,KAChF,IAAI,SAAO,IAAI,IAAI,CAAC;EAExB;EAEA,kBAAkB,QAAc;AAC9B,WAAO,KAAK,KAAK,IAAiC,wBAAwB,MAAM,EAAE,EAAE,KAClF,IAAI,SAAO,IAAI,IAAI,CAAC;EAExB;;;uBAbW,iBAAc,mBAAA,UAAA,CAAA;IAAA;EAAA;;4EAAd,iBAAc,SAAd,gBAAc,WAAA,YADD,OAAM,CAAA;EAAA;;",
-  "names": []
-}

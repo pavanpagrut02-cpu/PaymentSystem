@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/core/services/toast.service.ts"],
-  "sourcesContent": ["import { Injectable } from '@angular/core';\r\nimport { Subject } from 'rxjs';\r\n\r\nexport interface Toast {\r\n  id: number;\r\n  type: 'success' | 'error' | 'info';\r\n  message: string;\r\n}\r\n\r\n@Injectable({ providedIn: 'root' })\r\nexport class ToastService {\r\n  private counter = 0;\r\n  private toastSubject = new Subject<Toast>();\r\n  readonly toast$ = this.toastSubject.asObservable();\r\n\r\n  show(message: string, type: Toast['type'] = 'info'): void {\r\n    this.toastSubject.next({ id: ++this.counter, type, message });\r\n  }\r\n\r\n  success(message: string): void {\r\n    this.show(message, 'success');\r\n  }\r\n\r\n  error(message: string): void {\r\n    this.show(message, 'error');\r\n  }\r\n\r\n  info(message: string): void {\r\n    this.show(message, 'info');\r\n  }\r\n}\r\n"],
-  "mappings": ";;;;;;AAUM,IAAO,eAAP,MAAO,cAAY;EADzB,cAAA;AAEU,SAAA,UAAU;AACV,SAAA,eAAe,IAAI,QAAO;AACzB,SAAA,SAAS,KAAK,aAAa,aAAY;;EAEhD,KAAK,SAAiB,OAAsB,QAAM;AAChD,SAAK,aAAa,KAAK,EAAE,IAAI,EAAE,KAAK,SAAS,MAAM,QAAO,CAAE;EAC9D;EAEA,QAAQ,SAAe;AACrB,SAAK,KAAK,SAAS,SAAS;EAC9B;EAEA,MAAM,SAAe;AACnB,SAAK,KAAK,SAAS,OAAO;EAC5B;EAEA,KAAK,SAAe;AAClB,SAAK,KAAK,SAAS,MAAM;EAC3B;;;uBAnBW,eAAY;IAAA;EAAA;;4EAAZ,eAAY,SAAZ,cAAY,WAAA,YADC,OAAM,CAAA;EAAA;;",
-  "names": []
-}
